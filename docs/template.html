@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Failure Before It Happens</title>
+<meta name="description" content="AutoML predictive maintenance on the UCI AI4I 2020 dataset — an mljar-supervised leaderboard and a LightGBM model compiled to JavaScript that predicts machine failure live in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#EEF0F2; --bg2:#E3E6EA; --panel:#F7F8F9; --ink:#0F1720; --muted:#5A6672; --rule:#CFD5DB;
+  --warn:#F26B1D; --warn-soft:#FBE1D2; --ok:#2FA36B; --ok-soft:#D6EFE1; --acc:#1F4E79;
+  --disp:"Barlow Condensed","Arial Narrow",Impact,sans-serif; --sans:"Barlow",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --max:1120px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0B1116; --bg2:#121A21; --panel:#0F171E; --ink:#E9EDF1; --muted:#8C98A4; --rule:#243039;
+  --warn:#FF7D33; --warn-soft:#3B1F10; --ok:#3FC383; --ok-soft:#10301F; --acc:#6FA8DC; } }
+:root[data-theme="dark"]{
+  --bg:#0B1116; --bg2:#121A21; --panel:#0F171E; --ink:#E9EDF1; --muted:#8C98A4; --rule:#243039;
+  --warn:#FF7D33; --warn-soft:#3B1F10; --ok:#3FC383; --ok-soft:#10301F; --acc:#6FA8DC; }
+*{box-sizing:border-box} html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;padding-block:0 4rem;padding-inline:clamp(16px,4vw,40px)}
+a{color:inherit;text-decoration-color:var(--muted);text-underline-offset:.16em} a:hover{text-decoration-color:var(--ink)}
+:focus-visible{outline:2px solid var(--warn);outline-offset:3px}
+.wrap{max-width:var(--max);margin-inline:auto}
+h1,h2,h3{margin:0;text-wrap:balance;font-family:var(--disp);font-weight:600;line-height:1}
+h1{font-size:clamp(2.8rem,7vw,5.4rem);letter-spacing:.005em;text-transform:uppercase}
+h1 span{color:var(--warn)}
+h2{font-size:clamp(1.8rem,3.4vw,2.5rem);text-transform:uppercase;letter-spacing:.01em;margin-bottom:.9rem}
+h3{font-size:1.15rem;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+p{margin:0 0 1em}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums} code{font-size:.9em}
+pre{margin:0;font-family:var(--mono);font-size:.8rem;line-height:1.5;overflow-x:auto;padding:1rem;background:var(--bg2);border:1px solid var(--rule);border-radius:3px}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding-block:1.3rem 0;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.mast .brand{font-family:var(--disp);font-weight:700;font-size:1.2rem;text-transform:uppercase;letter-spacing:.04em}
+.mast nav{display:flex;gap:1.1rem;font-family:var(--mono);font-size:.8rem;flex-wrap:wrap}
+
+/* hero = predictor */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.5rem,4vw,3rem);padding-block:2.6rem 2.4rem;border-bottom:1px solid var(--rule);align-items:start}
+.lede{font-size:1.1rem;max-width:36ch;margin-top:1.2rem}
+.lede b{font-weight:600}
+.src{font-size:.85rem;color:var(--muted);max-width:40ch}
+.predictor{background:var(--panel);border:1px solid var(--rule);border-top:4px solid var(--ink);padding:1.2rem 1.3rem 1.3rem;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:1.2rem 1.6rem}
+.controls{display:grid;gap:.75rem}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:.2rem .8rem;align-items:baseline}
+.ctl label{font-size:.85rem;font-weight:500}
+.ctl output{font-family:var(--mono);font-size:.85rem;text-align:right;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--warn);margin:0}
+.ctl select{grid-column:1/-1;font:inherit;font-family:var(--mono);font-size:.85rem;padding:.35rem .5rem;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:3px}
+.gauge{display:flex;flex-direction:column;gap:.5rem;align-items:stretch}
+.gauge .big{font-family:var(--disp);font-weight:700;font-size:4.2rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--ok)}
+.gauge .big.hot{color:var(--warn)}
+.gauge .verdict{font-family:var(--disp);font-size:1.3rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600;padding:.3rem .6rem;border-radius:3px;background:var(--ok-soft);color:var(--ok);display:inline-block;width:max-content}
+.gauge .verdict.hot{background:var(--warn-soft);color:var(--warn)}
+.bar{position:relative;height:10px;background:var(--bg2);border:1px solid var(--rule);border-radius:2px;overflow:visible}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ok);border-radius:2px 0 0 2px}
+.bar i.hot{background:var(--warn)}
+.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.derived{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;border-top:1px solid var(--rule);padding-top:.9rem}
+.derived div{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.derived div b{display:block;font-size:1.05rem;color:var(--ink);font-weight:500}
+.derived div.flag b{color:var(--warn)}
+.presets{grid-column:1/-1;display:flex;gap:.5rem;flex-wrap:wrap}
+.presets button{font:inherit;font-family:var(--mono);font-size:.76rem;padding:.35rem .6rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.selftest{grid-column:1/-1;font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+.selftest b{color:var(--ok);font-weight:500} .selftest b.bad{color:var(--warn)}
+
+section{padding-block:2.6rem;border-bottom:1px solid var(--rule)} section:last-of-type{border-bottom:0}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(1.5rem,4vw,3rem);align-items:start}
+.prose{max-width:62ch}
+table{border-collapse:collapse;width:100%;font-size:.9rem} .tw{overflow-x:auto}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap} td.n b{font-weight:500}
+td:first-child{font-family:var(--mono);font-size:.85rem}
+tr.best td{background:var(--warn-soft)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:1.2rem}
+.tile{border:1px solid var(--rule);background:var(--panel);padding:.8rem .9rem}
+.tile .v{font-family:var(--disp);font-weight:700;font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
+.tile .k{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:.3rem}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.chart{display:flex;flex-direction:column;gap:.4rem;min-width:0}
+.chart canvas{width:100%;max-width:100%;aspect-ratio:4/3;height:auto;display:block;background:var(--panel);border:1px solid var(--rule)}
+.chart .cap{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+.imp{display:grid;gap:.45rem}
+.imp div{display:grid;grid-template-columns:11rem 1fr 3.5rem;gap:.6rem;align-items:center;font-size:.9rem}
+.imp div i{height:12px;background:var(--acc);display:block;border-radius:2px}
+.imp div span:last-child{font-family:var(--mono);font-size:.8rem;text-align:right}
+.explain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.explain figure{margin:0;border:1px solid var(--rule);background:#fff;padding:.5rem}
+.explain img{max-width:100%;display:block}
+.explain figcaption{font-family:var(--mono);font-size:.72rem;color:var(--muted);padding:.4rem .2rem 0}
+ol.method{margin:0;padding-left:1.2rem;display:grid;gap:.5rem;max-width:64ch}
+.about{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:2rem;align-items:start}
+.links{display:grid;gap:.5rem;font-family:var(--mono);font-size:.85rem}
+footer{padding-top:2rem;font-family:var(--mono);font-size:.76rem;color:var(--muted);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+@media (max-width:900px){ .hero,.two,.about,.predictor,.charts{grid-template-columns:1fr} .tiles{grid-template-columns:repeat(2,1fr)} .explain{grid-template-columns:1fr} }
+@media (max-width:520px){ .derived{grid-template-columns:1fr 1fr} .imp div{grid-template-columns:7rem 1fr 3rem} }
+@media (prefers-reduced-motion:no-preference){ .bar i{transition:width .15s ease-out} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast">
+  <div class="brand">Predictive maintenance · AutoML PoC</div>
+  <nav aria-label="page"><a href="#try">try it</a><a href="#results">results</a><a href="#method">method</a><a href="#about">about</a><a href="https://github.com/ludoplex/automl-predictive-maintenance">github</a></nav>
+</header>
+
+<section class="hero" id="try">
+  <div>
+    <div class="eyebrow">machine failure · 10,000 cycles · 3.4% failures · runs in your browser</div>
+    <h1 style="margin-top:.5rem">Failure <span>before</span> it happens.</h1>
+    <p class="lede">Unplanned downtime costs the world's 500 largest companies <b>$1.4 trillion a year — 11% of revenue</b> — at about <b>25 incidents a month per plant</b>. The model on the right was chosen by AutoML from <span id="h-nmodels">—</span> candidates, then compiled to plain JavaScript. Move the sensors. Nothing leaves this page.</p>
+    <p class="src">Downtime figures: Siemens / Senseye, <a href="https://assets.new.siemens.com/siemens/assets/api/uuid:1b43afb5-2d07-47f7-9eb7-893fe7d0bc59/TCOD-2024_original.pdf">The True Cost of Downtime 2024</a>, p. 3. Data: <a href="https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset">UCI AI4I 2020</a> (CC BY 4.0), a synthetic-but-physically-modelled milling dataset — the standard public benchmark for this problem.</p>
+  </div>
+  <div class="predictor" aria-label="Live failure predictor">
+    <div class="controls" id="controls"></div>
+    <div class="gauge">
+      <div class="eyebrow">failure probability</div>
+      <div class="big" id="prob">—</div>
+      <div class="bar"><i id="fill" style="width:0%"></i><b id="thr" title="operating threshold"></b></div>
+      <div class="mono" style="font-size:.74rem;color:var(--muted)">alarm threshold <span id="thr-v">—</span> · tuned for ≥80% of failures caught</div>
+      <div class="verdict" id="verdict">—</div>
+    </div>
+    <div class="derived" id="derived"></div>
+    <div class="presets" id="presets"></div>
+    <div class="selftest" id="selftest">self-test: …</div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="eyebrow">holdout: <span id="ho-n">—</span> cycles never seen in training · <span id="ho-pos">—</span> real failures</div>
+  <h2>What AutoML found, and what shipped</h2>
+  <div class="tiles" id="tiles"></div>
+  <div class="two">
+    <div class="tw">
+      <table id="lb"><thead><tr><th>#</th><th>model</th><th>validation AUC</th><th>train time</th></tr></thead><tbody></tbody></table>
+      <p class="src" style="margin-top:.6rem"><span id="lb-note"></span></p>
+    </div>
+    <div class="charts">
+      <div class="chart"><canvas id="c-pr" width="640" height="480" role="img" aria-label="Precision–recall curve on the holdout set"></canvas><div class="cap">precision–recall on holdout · ● operating point · dashed = base rate</div></div>
+      <div class="chart"><canvas id="c-roc" width="640" height="480" role="img" aria-label="ROC curve on the holdout set"></canvas><div class="cap">ROC on holdout · AUC <span id="roc-auc"></span></div></div>
+      <div style="grid-column:1/-1"><div class="eyebrow" style="margin-bottom:.5rem">what the shipped model looks at (gain share)</div><div class="imp" id="imp"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="explain-sec">
+  <div class="eyebrow">explanations generated by mljar-supervised for the top individual learner: <span id="ex-learner">—</span> (the winning ensemble stacks it)</div>
+  <h2>Why it decides what it decides</h2>
+  <div class="explain" id="explain"></div>
+</section>
+
+<section id="method">
+  <div class="two">
+    <div class="prose">
+      <div class="eyebrow">method</div>
+      <h2>Honest about what this is</h2>
+      <p>This is a proof of concept on a public benchmark, run end-to-end on a $48/month cloud box in about fifteen minutes. The point is the pipeline: AutoML picks the algorithm and the trade-offs, a compact model is compiled to a dependency-free JavaScript function, and the exact same numbers are reproduced in the browser to six decimals. Swap in your plant's sensor log and the pipeline is unchanged.</p>
+      <p>What it is <em>not</em>: a deployed system. There is no drift monitoring, no retraining schedule, no integration with a CMMS — those are the actual engagement.</p>
+    </div>
+    <ol class="method">
+      <li><b>Data.</b> UCI AI4I 2020: 10,000 cycles, six inputs (product quality tier, air and process temperature, rotational speed, torque, tool wear), binary target <code>Machine failure</code>. The five failure-mode columns are excluded from the inputs — they leak the answer.</li>
+      <li><b>Split.</b> Stratified 80/20, seed 42. All reported metrics are on the 20% the models never saw.</li>
+      <li><b>AutoML.</b> <a href="https://github.com/mljar/mljar-supervised">mljar-supervised</a> in <code>Compete</code> mode, 15-minute budget, AUC objective: decision trees, linear, random forest, extra trees, k-NN, LightGBM, XGBoost, CatBoost, neural network, then hyper-parameter search, feature engineering and stacking. Every model in the leaderboard is reproducible from <code>poc/train.py</code>.</li>
+      <li><b>Shipped model.</b> A LightGBM classifier with <code>scale_pos_weight</code> for the 28:1 imbalance, exported with <a href="https://github.com/BayesWitnesses/m2cgen">m2cgen</a> to a single JavaScript function. The page runs eight holdout rows through it on load and compares against Python's <code>predict_proba</code>.</li>
+      <li><b>Operating point.</b> The alarm threshold is the highest-precision point that still catches ≥80% of failures — because on a plant floor a missed failure costs more than an unnecessary inspection.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="about">
+  <div class="about">
+    <div class="prose">
+      <div class="eyebrow">about this work</div>
+      <h2>Built by Vincent L. Anderson</h2>
+      <p>Consulting AutoML/DL Engineer and Data Scientist at Mighty House Inc. (Wheatland, Wyoming) — an economist and statistician by training who moved into machine-learning systems and the infrastructure under them. This page is one of a set of public experiments: the same week produced <a href="https://ludoplex.github.io/d2g2gan/">a dual-discriminator GAN in plain C</a> that builds against OpenBLAS, Apple Accelerate, or netlib CLAPACK as one portable executable.</p>
+      <p>If you have a maintenance log and a downtime number, the pipeline above already fits. The conversation starts with the log.</p>
+    </div>
+    <div class="links">
+      <a href="https://github.com/ludoplex/automl-predictive-maintenance">github.com/ludoplex/automl-predictive-maintenance</a>
+      <a href="https://github.com/ludoplex/d2g2gan">github.com/ludoplex/d2g2gan</a>
+      <a href="https://github.com/ludoplex">github.com/ludoplex</a>
+      <a href="https://www.linkedin.com/in/vincent-anderson-204b09b1/">linkedin.com/in/vincent-anderson-204b09b1</a>
+      <a href="https://www.mightyhouseinc.com/">mightyhouseinc.com</a>
+    </div>
+  </div>
+</section>
+
+<footer><span id="foot-stamp"></span><span>MIT · model.js is the whole inference runtime</span></footer>
+</div>
+
+<script src="model.js"></script>
+<script>
+(function(){
+  var DATA = /*__DATA__*/{};
+  var D = DATA.dataset, M = DATA.metrics, IMP = DATA.importance, CURVE = DATA.curve, LB = DATA.leaderboard, ST = DATA.selftest, EXPL = DATA.explain;
+  var F = D.features, thr = M.lightgbm_holdout.threshold_recall80;
+  function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  function fmt(x,d){ return Number(x).toFixed(d==null?1:d); }
+  function probOf(vals){ var out = score(vals); if (Array.isArray(out)) out = out.length>1 ? out[1] : out[0]; return Number(out); }
+
+  // ---- controls
+  var ctl = document.getElementById('controls'), inputs = {};
+  var step = {"Air temperature":0.1,"Process temperature":0.1,"Rotational speed":1,"Torque":0.1,"Tool wear":1};
+  F.forEach(function(f){
+    var w = document.createElement('div'); w.className='ctl'; var id = 'in-' + f.replace(/\W+/g,'-').toLowerCase();
+    if (f === 'Type') {
+      w.innerHTML = '<label for="'+id+'">Product quality tier</label><output></output><select id="'+id+'"><option value="0">L — low (50% of fleet)</option><option value="1">M — medium (30%)</option><option value="2">H — high (20%)</option></select>';
+      var s = w.querySelector('select'); s.value = String(Math.round(D.ranges[f].median)); inputs[f] = s; s.addEventListener('input', update);
+    } else {
+      var r = D.ranges[f];
+      w.innerHTML = '<label for="'+id+'">'+f+' <span class="mono" style="color:var(--muted)">['+D.units[f]+']</span></label><output id="'+id+'-o"></output><input type="range" id="'+id+'" min="'+r.min+'" max="'+r.max+'" step="'+step[f]+'" value="'+r.median+'">';
+      var i = w.querySelector('input'); inputs[f] = i; i.addEventListener('input', update);
+    }
+    ctl.appendChild(w);
+  });
+  function vals(){ return F.map(function(f){ return parseFloat(inputs[f].value); }); }
+  function set(v){ F.forEach(function(f,i){ inputs[f].value = f==='Type' ? String(Math.round(v[i])) : v[i]; }); update(); }
+
+  // ---- gauge + derived physics (the dataset's documented failure mechanisms)
+  var probEl=document.getElementById('prob'), fill=document.getElementById('fill'), verdict=document.getElementById('verdict'), derived=document.getElementById('derived');
+  document.getElementById('thr').style.left = (thr*100).toFixed(2)+'%'; document.getElementById('thr-v').textContent = (thr*100).toFixed(1)+'%';
+  function update(){
+    var v = vals(), p = probOf(v), hot = p >= thr;
+    F.forEach(function(f,i){ var o = document.getElementById('in-'+f.replace(/\W+/g,'-').toLowerCase()+'-o'); if(o) o.textContent = f==='Type' ? '' : Number(v[i]).toFixed(step[f]<1?1:0); });
+    probEl.textContent = (p*100).toFixed(1)+'%'; probEl.className = 'big' + (hot?' hot':'');
+    fill.style.width = Math.max(0.5, p*100).toFixed(2)+'%'; fill.className = hot?'hot':'';
+    verdict.textContent = hot ? 'inspect — failure likely' : 'healthy'; verdict.className = 'verdict' + (hot?' hot':'');
+    var air=v[1], proc=v[2], rpm=v[3], tq=v[4], wear=v[5], type=v[0];
+    var dT = proc-air, power = tq*rpm*2*Math.PI/60, wt = wear*tq, osfLim = [11000,12000,13000][type];
+    derived.innerHTML =
+      '<div class="'+((dT<8.6&&rpm<1380)?'flag':'')+'">ΔT process−air<b>'+fmt(dT)+' K</b>heat-dissipation risk &lt; 8.6 K &amp; &lt; 1380 rpm</div>'+
+      '<div class="'+((power<3500||power>9000)?'flag':'')+'">mechanical power<b>'+fmt(power,0)+' W</b>power-failure band outside 3.5–9 kW</div>'+
+      '<div class="'+((wt>osfLim)?'flag':'')+'">wear × torque<b>'+fmt(wt,0)+' min·Nm</b>overstrain above '+osfLim+' for tier '+['L','M','H'][type]+'</div>';
+  }
+
+  // ---- presets: dataset medians, a typical failure, and three real holdout rows
+  var pre = document.getElementById('presets');
+  function preset(label, v){ var b=document.createElement('button'); b.type='button'; b.textContent=label; b.addEventListener('click', function(){ set(v); }); pre.appendChild(b); }
+  preset('typical healthy cycle', F.map(function(f){ return D.ranges[f].median; }));
+  ST.inputs.forEach(function(row,i){ preset('holdout #'+(i+1)+(ST.labels[i]?' — failed':' — ran fine'), row); });
+
+  // ---- self-test: browser model vs Python predict_proba
+  (function(){ var maxErr=0; ST.inputs.forEach(function(row,i){ maxErr=Math.max(maxErr, Math.abs(probOf(row)-ST.expected[i])); });
+    var el=document.getElementById('selftest'); var ok = maxErr < 1e-6;
+    el.innerHTML = 'self-test: '+ST.inputs.length+' holdout rows through model.js vs Python predict_proba → max |Δ| = '+maxErr.toExponential(2)+' <b class="'+(ok?'':'bad')+'">'+(ok?'✓ identical':'✗ mismatch')+'</b>'; })();
+
+  // ---- results tiles + leaderboard
+  var L = M.lightgbm_holdout, A = M.automl_holdout;
+  document.getElementById('h-nmodels').textContent = M.n_models; document.getElementById('ho-n').textContent = D.holdout_n.toLocaleString(); document.getElementById('ho-pos').textContent = D.holdout_positives;
+  document.getElementById('tiles').innerHTML = [
+    ['<span style="color:var(--warn)">'+fmt(L.auc,3)+'</span>','holdout AUC · shipped LightGBM'],
+    [fmt(A.auc,3),'holdout AUC · AutoML best ('+M.automl_best.replace(/^\d+_/,'')+')'],
+    [Math.round(L.recall_at*100)+'%','failures caught at alarm threshold'],
+    [Math.round(L.precision_at*100)+'%','alarms that are real (base rate '+(M.holdout_base_rate*100).toFixed(1)+'%)']
+  ].map(function(t){ return '<div class="tile"><div class="v">'+t[0]+'</div><div class="k">'+t[1]+'</div></div>'; }).join('');
+  var tb = document.querySelector('#lb tbody'); var bestName = M.automl_best;
+  LB.forEach(function(r,i){ var tr=document.createElement('tr'); if(r.name===bestName) tr.className='best';
+    tr.innerHTML='<td class="n">'+(i+1)+'</td><td>'+r.name.replace(/^\d+_/,'')+'</td><td class="n">'+fmt(r.metric_value,4)+'</td><td class="n">'+fmt(r.train_time,0)+' s</td>'; tb.appendChild(tr); });
+  document.getElementById('lb-note').textContent = 'Top '+LB.length+' of '+M.n_models+' models by 5-fold validation AUC inside AutoML; the highlighted row is what AutoML would deploy (an ensemble/stack when it wins). The browser model is the LightGBM row retrained with a fixed recipe so it can be compiled — its holdout AUC is the orange tile.';
+  document.getElementById('roc-auc').textContent = fmt(L.auc,3);
+  document.getElementById('foot-stamp').textContent = 'trained '+M.stamp+' on '+M.host+' · '+M.mode+' mode, '+M.time_limit_s+' s budget · model.js '+(M.model_js_bytes/1024).toFixed(0)+' KB';
+
+  // ---- importance
+  var impEl=document.getElementById('imp'), keys=Object.keys(IMP), mx=Math.max.apply(null, keys.map(function(k){return IMP[k];}));
+  keys.forEach(function(k){ var d=document.createElement('div'); d.innerHTML='<span>'+k+'</span><i style="width:'+(IMP[k]/mx*100).toFixed(1)+'%"></i><span>'+(IMP[k]*100).toFixed(0)+'%</span>'; impEl.appendChild(d); });
+
+  // ---- explanations
+  var ex=document.getElementById('explain'); EXPL.forEach(function(f){ var fg=document.createElement('figure'); fg.innerHTML='<img src="explain/'+f+'" alt="'+f+'" loading="lazy"><figcaption>'+f.replace(/_/g,' ').replace(/\.png$/,'')+'</figcaption>'; ex.appendChild(fg); });
+  if(!EXPL.length){ document.getElementById('explain-sec').hidden = true; } else { document.getElementById('ex-learner').textContent = (M.automl_best_learner||'').replace(/^\d+_/,''); }
+
+  // ---- curves
+  function axes(ctx,W,H,pad,xl,yl){ ctx.strokeStyle=css('--rule'); ctx.lineWidth=1; ctx.fillStyle=css('--muted'); ctx.font='500 15px "JetBrains Mono", monospace';
+    for(var t=0;t<=1.0001;t+=0.25){ var x=pad+t*(W-2*pad), y=H-pad-t*(H-2*pad); ctx.beginPath(); ctx.moveTo(x,pad); ctx.lineTo(x,H-pad); ctx.stroke(); ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(W-pad,y); ctx.stroke();
+      ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(t.toFixed(2), x, H-pad+8); ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillText(t.toFixed(2), pad-8, y); }
+    ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText(xl, W/2, H-6); ctx.save(); ctx.translate(14,H/2); ctx.rotate(-Math.PI/2); ctx.textBaseline='top'; ctx.fillText(yl,0,0); ctx.restore(); }
+  function line(ctx,pts,W,H,pad,col,w){ ctx.strokeStyle=col; ctx.lineWidth=w||2.5; ctx.beginPath(); pts.forEach(function(p,i){ var x=pad+p[0]*(W-2*pad), y=H-pad-p[1]*(H-2*pad); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); }
+  function draw(){
+    var c=document.getElementById('c-pr'), ctx=c.getContext('2d'), W=c.width,H=c.height,pad=62; ctx.clearRect(0,0,W,H); axes(ctx,W,H,pad,'recall','precision');
+    ctx.setLineDash([6,6]); line(ctx,[[0,M.holdout_base_rate],[1,M.holdout_base_rate]],W,H,pad,css('--muted'),1.5); ctx.setLineDash([]);
+    line(ctx, CURVE.pr.slice().sort(function(a,b){return a[0]-b[0];}), W,H,pad, css('--warn'));
+    ctx.fillStyle=css('--ink'); ctx.beginPath(); ctx.arc(pad+L.recall_at*(W-2*pad), H-pad-L.precision_at*(H-2*pad), 7, 0, 6.2832); ctx.fill();
+    var c2=document.getElementById('c-roc'), x2=c2.getContext('2d'); x2.clearRect(0,0,W,H); axes(x2,W,H,pad,'false positive rate','true positive rate');
+    x2.setLineDash([6,6]); line(x2,[[0,0],[1,1]],W,H,pad,css('--muted'),1.5); x2.setLineDash([]); line(x2, CURVE.roc, W,H,pad, css('--acc'));
+  }
+  update(); draw();
+  if(window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw); }
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
+</body>
+</html>

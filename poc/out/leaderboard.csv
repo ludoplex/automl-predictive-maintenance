@@ -1,0 +1,79 @@
+name,model_type,metric_type,metric_value,train_time
+1_DecisionTree,Decision Tree,auc,-0.9627473527861625,17.42
+2_DecisionTree,Decision Tree,auc,-0.812107709261655,8.21
+3_DecisionTree,Decision Tree,auc,-0.6458722629485889,8.2
+4_Linear,Linear,auc,-0.9457141488189353,8.93
+5_Default_LightGBM,LightGBM,auc,-0.9760193570025394,10.67
+6_Default_Xgboost,Xgboost,auc,-0.9852426812323318,9.95
+7_Default_CatBoost,CatBoost,auc,-0.9815054381677926,7.29
+8_Default_NeuralNetwork,Neural Network,auc,-0.9836615399357961,11.76
+9_Default_RandomForest,Random Forest,auc,-0.9710603229361314,9.59
+10_Default_ExtraTrees,Extra Trees,auc,-0.975803746825739,11.65
+11_Default_NearestNeighbors,Nearest Neighbors,auc,-0.8187676680561544,7.28
+21_LightGBM,LightGBM,auc,-0.9731685113315125,12.16
+12_Xgboost,Xgboost,auc,-0.9849072876239758,12.28
+30_CatBoost,CatBoost,auc,-0.9786306358104547,7.69
+39_RandomForest,Random Forest,auc,-0.9800440803028125,10.33
+48_ExtraTrees,Extra Trees,auc,-0.9842365004072636,9.48
+57_NeuralNetwork,Neural Network,auc,-0.9665085525370131,11.57
+66_NearestNeighbors,Nearest Neighbors,auc,-0.9074553207800297,6.81
+22_LightGBM,LightGBM,auc,-0.9812898279909923,10.86
+13_Xgboost,Xgboost,auc,-0.952877198025969,11.03
+31_CatBoost,CatBoost,auc,-0.9834698864453069,7.77
+40_RandomForest,Random Forest,auc,-0.959465286761535,9.0
+49_ExtraTrees,Extra Trees,auc,-0.9716352834075991,17.91
+58_NeuralNetwork,Neural Network,auc,-0.9726893776052896,10.18
+67_NearestNeighbors,Nearest Neighbors,auc,-0.7879833261463274,7.09
+23_LightGBM,LightGBM,auc,-0.9830386660917062,11.97
+14_Xgboost,Xgboost,auc,-0.9858655550764217,11.62
+32_CatBoost,CatBoost,auc,-0.977241148004408,7.06
+41_RandomForest,Random Forest,auc,-0.9490441282161849,10.51
+50_ExtraTrees,Extra Trees,auc,-0.9696708351300848,14.9
+59_NeuralNetwork,Neural Network,auc,-0.9870633893919794,9.95
+68_NearestNeighbors,Nearest Neighbors,auc,-0.7879833261463274,6.67
+24_LightGBM,LightGBM,auc,-0.9751329596090269,11.47
+15_Xgboost,Xgboost,auc,-0.9811221311868142,11.94
+33_CatBoost,CatBoost,auc,-0.9797326433807676,8.42
+42_RandomForest,Random Forest,auc,-0.9761630971204062,10.45
+51_ExtraTrees,Extra Trees,auc,-0.9752287863542715,10.31
+60_NeuralNetwork,Neural Network,auc,-0.9843323271525083,11.92
+69_NearestNeighbors,Nearest Neighbors,auc,-0.7879833261463274,7.2
+25_LightGBM,LightGBM,auc,-0.9775286282401419,13.57
+16_Xgboost,Xgboost,auc,-0.8896315461645345,11.68
+34_CatBoost,CatBoost,auc,-0.9731685113315126,8.43
+43_RandomForest,Random Forest,auc,-0.954482296008816,9.31
+52_ExtraTrees,Extra Trees,auc,-0.9735997316851133,10.58
+61_NeuralNetwork,Neural Network,auc,-0.987183172823535,11.48
+70_NearestNeighbors,Nearest Neighbors,auc,-0.9074553207800297,7.29
+26_LightGBM,LightGBM,auc,-0.9725456374874227,11.26
+17_Xgboost,Xgboost,auc,-0.9869196492741124,11.28
+35_CatBoost,CatBoost,auc,-0.9774807148675195,7.85
+44_RandomForest,Random Forest,auc,-0.9715394566623544,10.44
+53_ExtraTrees,Extra Trees,auc,-0.9805471707153467,11.21
+61_NeuralNetwork_GoldenFeatures,Neural Network,auc,-0.9822720521297493,10.34
+59_NeuralNetwork_GoldenFeatures,Neural Network,auc,-0.9892194911599828,12.25
+17_Xgboost_GoldenFeatures,Xgboost,auc,-0.9908485458291408,13.11
+61_NeuralNetwork_KMeansFeatures,Neural Network,auc,-0.9808586076373915,11.25
+59_NeuralNetwork_KMeansFeatures,Neural Network,auc,-0.9831824062095731,11.65
+17_Xgboost_KMeansFeatures,Xgboost,auc,-0.9889799242968712,12.49
+17_Xgboost_GoldenFeatures_RandomFeature,Xgboost,auc,-0.992142206889943,8.47
+17_Xgboost_GoldenFeatures_SelectedFeatures,Xgboost,auc,-0.9903214987302957,12.53
+59_NeuralNetwork_GoldenFeatures_SelectedFeatures,Neural Network,auc,-0.987973743471803,12.48
+48_ExtraTrees_SelectedFeatures,Extra Trees,auc,-0.98332614632744,12.83
+31_CatBoost_SelectedFeatures,CatBoost,auc,-0.9817929184035263,8.21
+23_LightGBM_SelectedFeatures,LightGBM,auc,-0.9824876623065498,10.69
+39_RandomForest_SelectedFeatures,Random Forest,auc,-0.9808825643237027,9.45
+71_Xgboost_GoldenFeatures,Xgboost,auc,-0.9906568923386517,14.04
+72_Xgboost_GoldenFeatures,Xgboost,auc,-0.9912318528101193,14.31
+73_Xgboost_GoldenFeatures_SelectedFeatures,Xgboost,auc,-0.990034018494562,12.66
+74_Xgboost_GoldenFeatures_SelectedFeatures,Xgboost,auc,-0.9893632312778496,12.46
+75_NeuralNetwork_GoldenFeatures,Neural Network,auc,-0.9885007905706482,13.08
+76_Xgboost,Xgboost,auc,-0.9885487039432705,12.27
+77_Xgboost,Xgboost,auc,-0.9885966173158928,12.51
+78_Xgboost_GoldenFeatures,Xgboost,auc,-0.9915672464184754,12.87
+79_Xgboost_GoldenFeatures,Xgboost,auc,-0.9915193330458532,12.96
+80_Xgboost_GoldenFeatures,Xgboost,auc,-0.9915672464184754,13.85
+81_Xgboost_GoldenFeatures,Xgboost,auc,-0.9912797661827416,13.23
+82_Xgboost_GoldenFeatures,Xgboost,auc,-0.9894111446504719,14.32
+83_Xgboost_GoldenFeatures,Xgboost,auc,-0.9896507115135834,13.6
+Ensemble,Ensemble,auc,-0.9945378755210579,59.34

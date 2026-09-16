@@ -1,0 +1,61 @@
+{
+ "stamp": "2026-09-16T05:58:44+00:00",
+ "host": "ml-exp-01",
+ "mode": "Compete",
+ "time_limit_s": 900,
+ "automl_best": "Ensemble",
+ "automl_holdout": {
+  "auc": 0.9793874071367678,
+  "average_precision": 0.8259312414864974,
+  "threshold_recall80": 0.2515804453462422,
+  "precision_at": 0.7746478873239436,
+  "recall_at": 0.8088235294117647,
+  "confusion": {
+   "tp": 55,
+   "fp": 16,
+   "fn": 13,
+   "tn": 1916
+  }
+ },
+ "lightgbm_holdout": {
+  "auc": 0.9747823042260383,
+  "average_precision": 0.808429553520121,
+  "threshold_recall80": 0.6244501274847853,
+  "precision_at": 0.7088607594936709,
+  "recall_at": 0.8235294117647058,
+  "confusion": {
+   "tp": 56,
+   "fp": 23,
+   "fn": 12,
+   "tn": 1909
+  }
+ },
+ "holdout_base_rate": 0.034,
+ "lightgbm_params": {
+  "boosting_type": "gbdt",
+  "class_weight": null,
+  "colsample_bytree": 0.9,
+  "importance_type": "split",
+  "learning_rate": 0.03,
+  "max_depth": -1,
+  "min_child_samples": 20,
+  "min_child_weight": 0.001,
+  "min_split_gain": 0.0,
+  "n_estimators": 400,
+  "n_jobs": null,
+  "num_leaves": 15,
+  "objective": null,
+  "random_state": 42,
+  "reg_alpha": 0.0,
+  "reg_lambda": 1.0,
+  "subsample": 0.9,
+  "subsample_for_bin": 200000,
+  "subsample_freq": 1,
+  "scale_pos_weight": 28.52029520295203,
+  "verbose": -1
+ },
+ "model_js_bytes": 924025,
+ "n_models": 78,
+ "automl_best_validation_auc": 0.994537875521058,
+ "automl_best_learner": "78_Xgboost_GoldenFeatures"
+}

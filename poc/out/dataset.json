@@ -1,0 +1,70 @@
+{
+ "features": [
+  "Type",
+  "Air temperature",
+  "Process temperature",
+  "Rotational speed",
+  "Torque",
+  "Tool wear"
+ ],
+ "units": {
+  "Type": "L/M/H quality variant",
+  "Air temperature": "K",
+  "Process temperature": "K",
+  "Rotational speed": "rpm",
+  "Torque": "Nm",
+  "Tool wear": "min"
+ },
+ "type_map": {
+  "L": 0,
+  "M": 1,
+  "H": 2
+ },
+ "ranges": {
+  "Type": {
+   "min": 0.0,
+   "max": 2.0,
+   "median": 0.0
+  },
+  "Air temperature": {
+   "min": 295.3,
+   "max": 304.5,
+   "median": 300.1
+  },
+  "Process temperature": {
+   "min": 305.7,
+   "max": 313.8,
+   "median": 310.1
+  },
+  "Rotational speed": {
+   "min": 1168.0,
+   "max": 2886.0,
+   "median": 1503.0
+  },
+  "Torque": {
+   "min": 3.8,
+   "max": 76.6,
+   "median": 40.1
+  },
+  "Tool wear": {
+   "min": 0.0,
+   "max": 253.0,
+   "median": 108.0
+  }
+ },
+ "failure_medians": {
+  "Type": 0.0,
+  "Air temperature": 301.6,
+  "Process temperature": 310.4,
+  "Rotational speed": 1365.0,
+  "Torque": 53.7,
+  "Tool wear": 165.0
+ },
+ "n": 10000,
+ "positives": 339,
+ "positive_rate": 0.0339,
+ "holdout_n": 2000,
+ "holdout_positives": 68,
+ "source": "ucimlrepo id=601",
+ "url": "https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset"
+}
