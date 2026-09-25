@@ -43,8 +43,7 @@ python poc/train.py --out poc/out --mode Compete --time 900
 python docs/build.py
 ```
 
-Results in this repo were produced 2026-09-16 on a DigitalOcean `s-4vcpu-8gb` droplet (`ml-exp-01`),
-provisioned by [script-protocol/do-env-fleet](https://github.com/ludoplex/script-protocol).
+Results in this repo were produced 2026-09-16 on a 4 vCPU / 8 GB cloud VM.
 
 ## What this is not
 

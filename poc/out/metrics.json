@@ -1,6 +1,5 @@
 {
  "stamp": "2026-09-16T05:58:44+00:00",
- "host": "ml-exp-01",
  "mode": "Compete",
  "time_limit_s": 900,
  "automl_best": "Ensemble",

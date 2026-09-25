@@ -103,7 +103,7 @@ def main():
                "source": src, "url": "https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset"},
               open(os.path.join(a.out, "dataset.json"), "w"), indent=1)
 
-    json.dump({"stamp": stamp, "host": os.uname().nodename, "mode": a.mode, "time_limit_s": a.time,
+    json.dump({"stamp": stamp, "mode": a.mode, "time_limit_s": a.time,
                "automl_best": best, "automl_best_validation_auc": float(-lb_sorted.iloc[0]["metric_value"]), "automl_best_learner": best_learner, "automl_holdout": m_auto, "lightgbm_holdout": m_lgb, "holdout_base_rate": base_rate,
                "lightgbm_params": clf.get_params(), "model_js_bytes": len(js), "n_models": int(len(lb))},
               open(os.path.join(a.out, "metrics.json"), "w"), indent=1)
